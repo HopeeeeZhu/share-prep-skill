@@ -1,0 +1,220 @@
+<style>
+  #share-prep-intake-card fieldset { min-width: 0; padding: 0; border: 0; }
+  #share-prep-intake-card legend { margin-bottom: 10px; }
+  #share-prep-primary-fields .form-check + .form-check { margin-top: 8px; }
+  #share-prep-primary-fields > fieldset + fieldset { margin-top: 20px; }
+  #share-prep-intake-card > fieldset { margin-top: 20px; }
+  #share-material-drop-hint { margin-block: 14px; }
+  #share-material-upload-panel .viz-controls { margin-top: 10px; }
+  #share-prep-intake-card > .viz-controls { margin-top: 16px; }
+</style>
+
+<form id="share-prep-intake-card" class="card" aria-label="分享准备启动卡">
+  <div id="share-prep-primary-fields">
+    <fieldset>
+      <legend>1. 当前准备状态</legend>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="stage" id="share-stage-idea" value="只有主题或模糊想法" checked>
+        <label class="form-check-label" for="share-stage-idea">只有主题或模糊想法</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="stage" id="share-stage-materials" value="有材料或案例但未筛选">
+        <label class="form-check-label" for="share-stage-materials">有材料或案例但未筛选</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="stage" id="share-stage-draft" value="已有故事、页面或讲稿">
+        <label class="form-check-label" for="share-stage-draft">已有故事、页面或讲稿</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="stage" id="share-stage-rehearsal" value="已试讲、有多版本或准备发布">
+        <label class="form-check-label" for="share-stage-rehearsal">已试讲、有多版本或准备发布</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. 听众是谁</legend>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="audience" id="share-audience-team" value="团队同事或跨部门伙伴" checked>
+        <label class="form-check-label" for="share-audience-team">团队同事或跨部门伙伴</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="audience" id="share-audience-leader" value="管理层或业务决策者">
+        <label class="form-check-label" for="share-audience-leader">管理层或业务决策者</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="audience" id="share-audience-external" value="外部用户、客户或合作伙伴">
+        <label class="form-check-label" for="share-audience-external">外部用户、客户或合作伙伴</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. 可用时长</legend>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="duration" id="share-duration-short" value="10–15 分钟" checked>
+        <label class="form-check-label" for="share-duration-short">10–15 分钟</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="duration" id="share-duration-medium" value="20–30 分钟">
+        <label class="form-check-label" for="share-duration-medium">20–30 分钟</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="duration" id="share-duration-long" value="45–60 分钟，含演示或问答">
+        <label class="form-check-label" for="share-duration-long">45–60 分钟，含演示或问答</label>
+      </div>
+    </fieldset>
+  </div>
+
+  <fieldset>
+    <legend>4. 已有材料</legend>
+    <div class="viz-row">
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="material" id="share-material-none" value="无材料" checked>
+        <label class="form-check-label" for="share-material-none">无材料</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="material" id="share-material-project" value="材料已在当前项目">
+        <label class="form-check-label" for="share-material-project">材料已在当前项目</label>
+      </div>
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="material" id="share-material-upload" value="需要上传新材料">
+        <label class="form-check-label" for="share-material-upload">需要上传新材料</label>
+      </div>
+    </div>
+    <p id="share-material-drop-hint">也可以把文件拖到整张卡片任意位置</p>
+    <div id="share-material-upload-panel" hidden>
+      <label class="sr-only" for="share-material-files">选择待上传材料</label>
+      <input type="file" id="share-material-files" multiple hidden>
+      <button type="button" class="btn" id="share-material-picker">点击选择文件</button>
+      <div class="viz-controls">
+        <button type="button" class="btn btn-block" id="share-material-confirm">确认待上传材料</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <div class="viz-controls">
+    <button type="button" class="btn btn-primary btn-block" id="share-intake-submit">确认并判断阶段</button>
+  </div>
+</form>
+
+<script>
+(() => {
+  const root = document.getElementById('share-prep-intake-card');
+  const submit = document.getElementById('share-intake-submit');
+  const uploadPanel = document.getElementById('share-material-upload-panel');
+  const files = document.getElementById('share-material-files');
+  const filePicker = document.getElementById('share-material-picker');
+  const dropHint = document.getElementById('share-material-drop-hint');
+  const uploadMaterial = document.getElementById('share-material-upload');
+  const materialConfirm = document.getElementById('share-material-confirm');
+  const dropHintLabel = '也可以把文件拖到整张卡片任意位置';
+  let selectedFiles = [];
+  let materialConfirmed = false;
+  let dragDepth = 0;
+
+  function currentSelection() {
+    return {
+      stage: root.querySelector('input[name="stage"]:checked').value,
+      audience: root.querySelector('input[name="audience"]:checked').value,
+      duration: root.querySelector('input[name="duration"]:checked').value,
+      material: root.querySelector('input[name="material"]:checked').value
+    };
+  }
+
+  function fileNames() {
+    return selectedFiles.map(file => file.name);
+  }
+
+  function selectFiles(nextFiles) {
+    selectedFiles = [...nextFiles];
+    materialConfirmed = false;
+    updateMaterialState();
+  }
+
+  function updateMaterialState() {
+    const upload = currentSelection().material === '需要上传新材料';
+    const pending = upload && selectedFiles.length && !materialConfirmed;
+    uploadPanel.hidden = !upload;
+    materialConfirm.disabled = !pending;
+    materialConfirm.classList.toggle('btn-primary', Boolean(pending));
+    materialConfirm.textContent = materialConfirmed
+      ? `已确认 ${selectedFiles.length} 个文件`
+      : selectedFiles.length ? `确认 ${selectedFiles.length} 个待上传文件` : '确认待上传材料';
+    submit.disabled = upload && !materialConfirmed;
+    submit.classList.toggle('btn-primary', !upload || materialConfirmed);
+  }
+
+  root.addEventListener('change', event => {
+    if (event.target.name === 'material') {
+      materialConfirmed = false;
+    }
+    if (event.target === files) {
+      selectFiles(files.files);
+      return;
+    }
+    updateMaterialState();
+  });
+
+  filePicker.addEventListener('click', () => {
+    files.value = '';
+    files.click();
+  });
+
+  root.addEventListener('dragenter', event => {
+    event.preventDefault();
+    dragDepth += 1;
+    dropHint.textContent = '松开即可加入材料清单';
+  });
+
+  root.addEventListener('dragover', event => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+  });
+
+  root.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) {
+      dropHint.textContent = dropHintLabel;
+    }
+  });
+
+  root.addEventListener('drop', event => {
+    event.preventDefault();
+    dragDepth = 0;
+    dropHint.textContent = dropHintLabel;
+    if (!event.dataTransfer.files.length) {
+      dropHint.textContent = '请拖入一个或多个文件';
+      return;
+    }
+    uploadMaterial.checked = true;
+    selectFiles(event.dataTransfer.files);
+  });
+
+  materialConfirm.addEventListener('click', () => {
+    if (!selectedFiles.length) return;
+    materialConfirmed = true;
+    updateMaterialState();
+  });
+
+  submit.addEventListener('click', async () => {
+    const value = currentSelection();
+    const names = fileNames();
+    const materialInstruction = value.material === '需要上传新材料'
+      ? `待上传文件名为“${names.join('、')}”。这些文件尚未附加到当前任务，请先提示我通过对话附件发送，并在收到附件后继续。`
+      : value.material === '材料已在当前项目'
+        ? '请先只读盘点当前项目中的案例、deck、讲稿、试讲和反馈，不要求我重复上传。'
+        : '当前没有材料；如果主题或希望听众产生的变化缺失，只询问最关键的一项。';
+    const prompt = `使用 $share-prep。启动卡已确认：当前状态是“${value.stage}”；听众是“${value.audience}”；可用时长是“${value.duration}”；材料来源是“${value.material}”。${materialInstruction} 请先判断我处于 Phase 0–7 的哪个阶段，并输出判断依据、本轮目标和完成标准；不要直接制作 PPT 或 HTML。`;
+    submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
+    submit.textContent = '正在确认…';
+    if (window.openai?.sendFollowUpMessage) {
+      await window.openai.sendFollowUpMessage({ prompt, title: '确认分享准备启动卡' });
+    }
+    submit.removeAttribute('aria-busy');
+    submit.textContent = '确认并判断阶段';
+    updateMaterialState();
+  });
+
+  updateMaterialState();
+})();
+</script>

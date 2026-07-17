@@ -1,0 +1,8 @@
+interface:
+  display_name: "分享准备教练"
+  short_description: "判断分享阶段并逐步收敛故事、演示稿和讲稿"
+  brand_color: "#1677FF"
+  default_prompt: "Use $share-prep. Start with the inline interactive intake card to confirm current preparation state, audience, duration, and material source. Then identify the current phase before creating any deck."
+
+policy:
+  allow_implicit_invocation: true
